@@ -18,7 +18,7 @@
 | **The problem** | Repairs get closed, and paid, while the problem is still there |
 | **Runs on** | Web, phone and desktop |
 | **Built with** | React, TypeScript, Motion, Supabase (PostgreSQL) |
-| **Tested** | 48 automated checks, run on every push. [![CI](https://github.com/Khaled-Karam-DEV/stairwell/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Khaled-Karam-DEV/stairwell/actions/workflows/ci.yml) |
+| **Tested** | 60 automated checks, run on every push. [![CI](https://github.com/Khaled-Karam-DEV/stairwell/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Khaled-Karam-DEV/stairwell/actions/workflows/ci.yml) |
 | **About** | A personal project, with no client behind it |
 
 ## What's in it
