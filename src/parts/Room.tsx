@@ -64,12 +64,12 @@ export const Room = memo(function Room({ flat, kind, faults, above = null, tag =
         {/* the lamp */}
         <path d={`M150 ${-tall}v${20 + tall}`} stroke={ink} strokeWidth="3" /><path d="M150 14l20 18h-40z" fill={ink} /><motion.circle cx="150" cy="35" r="6" initial={false} animate={{ fill: dark === 'live' ? '#7d8a86' : '#fff3c4' }} />
         {/* water from the flat above */}
-        <motion.path d="M70 -1h170q-10 9-34 8-12 9-28 1-16 8-32-1-16 9-34 0-26 4-42-8z" fill={water} style={{ originY: 0 }} initial={false} animate={{ scaleY: above ? 1 : 0, y: -tall }} transition={{ type: 'spring', stiffness: 60, damping: 16 }} />
+        <motion.path d="M70 -1h170q-10 9-34 8-12 9-28 1-16 8-32-1-16 9-34 0-26 4-42-8z" fill={water} style={{ originY: 0 }} initial={false} animate={{ scaleY: above ? 1 : 0, y: -tall }} transition={above ? { type: 'spring', stiffness: 60, damping: 16 } : { duration: 0.8, delay: 0.55, ease: [0.6, 0, 0.3, 1] }} />
       </g>
       <g transform={`translate(98 ${F})`}><Person look={people[flat]!} holding={holding} cold={cold === 'live'} /></g>
-      <motion.g initial={false} animate={{ opacity: above ? 1 : 0, y: above ? 0 : 6 }} transition={{ duration: 0.35, delay: above ? 0.2 : 0.9 }}>
+      <motion.g initial={false} animate={{ opacity: above ? 1 : 0, y: above ? 0 : 6 }} transition={{ duration: 0.35, delay: above ? 0.2 : 1.9 }}>
         <path d={`M196 ${F - 30}h36l-5 30h-26z`} fill={cream} stroke={ink} strokeWidth="3" strokeLinejoin="round" />
-        <motion.path d={`M199.5 ${F - 18}h29l-3 16h-23z`} fill={water} style={{ originY: 1 }} initial={false} animate={{ scaleY: above ? 1 : 0 }} transition={{ duration: above ? 6 : 0.5 }} />
+        <motion.path d={`M199.5 ${F - 18}h29l-3 16h-23z`} fill={water} style={{ originY: 1 }} initial={false} animate={{ scaleY: above ? 1 : 0 }} transition={{ duration: above ? 6 : 0.5, delay: above ? 0 : 1.4 }} />
       </motion.g>
       <Drops on={above === 'live'} rows={[[108, 12 - tall, F - 128 + tall, 0], [214, 12 - tall, F - 42 + tall, 0.35], [160, 10 - tall, F - 16 + tall, 0.8]]} />
       {/* water on this floor */}

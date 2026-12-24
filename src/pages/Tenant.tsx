@@ -50,7 +50,7 @@ export function Tenant({ house, repo, flat: id }: { house: House; repo: Repo; fl
               <>
                 <h1>{thanks ? 'Good. That’s done.' : 'Tap what’s broken'}</h1>
                 {thanks ? <p>{first(house.landlord)} can pay {who(thanks)} now.</p> : null}
-                <div className="things">{things[flat.kind].map((t) => <button key={t} disabled={taken(t)} onClick={() => tap(t)}>{thingName(flat.kind, t)}</button>)}</div>
+                <div className="things" style={{ gridTemplateColumns: `repeat(${things[flat.kind].length === 3 ? 3 : 2}, 1fr)` }}>{things[flat.kind].map((t) => <button key={t} disabled={taken(t)} onClick={() => tap(t)}>{thingName(flat.kind, t)}</button>)}</div>
               </>
             )}
           </motion.div>

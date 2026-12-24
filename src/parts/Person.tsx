@@ -21,10 +21,10 @@ export function Person({ look: l, holding = null, cold = false }: { look: Look; 
       <AnimatePresence>
         {holding === 'scarf' && <motion.g key="s" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }}><path d="M-9 -55h18" stroke={tomato} strokeWidth="7" strokeLinecap="round" /><path d="M-5 -54v17" stroke={tomato} strokeWidth="6" /><path d="M-8 -42h6" stroke={cream} strokeWidth="2" /></motion.g>}
         {holding === 'umbrella' && (
-          <motion.g key="u" initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 26, transition: { delay: 0.5, duration: 0.25 } }}>
+          <motion.g key="u" initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 26, transition: { delay: 1.75, duration: 0.3 } }}>
             <path d="M10 -40V-104" stroke={ink} strokeWidth="2.6" strokeLinecap="round" />
             <motion.path d="M-29 -88a39 27 0 0 1 78 0q-6.5 -6 -13 0 -6.5 -6 -13 0 -6.5 -6 -13 0 -6.5 -6 -13 0 -6.5 -6 -13 0 -6.5 -6 -13 0z" fill={tomato}
-              style={{ originX: '50%', originY: 0 }} initial={{ scaleX: 0.1 }} animate={{ scaleX: 1, transition: { type: 'spring', stiffness: 320, damping: 15, delay: 0.18 } }} exit={{ scaleX: 0.1, transition: { duration: 0.4 } }} />
+              style={{ originX: '50%', originY: 0 }} initial={{ scaleX: 0.1 }} animate={{ scaleX: 1, transition: { type: 'spring', stiffness: 320, damping: 15, delay: 0.18 } }} exit={{ scaleX: 0.1, transition: { delay: 1.3, duration: 0.45, ease: [0.5, 0, 0.2, 1] } }} />
           </motion.g>
         )}
         {holding === 'candle' && <motion.g key="c" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><path d="M23 -43v-11" stroke={cream} strokeWidth="5" /><path className="flame" d="M23 -65q5 6 0 10 -5 -4 0 -10z" fill={sun} /></motion.g>}
