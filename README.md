@@ -4,6 +4,8 @@
 
 [![A leak drips from flat 3B into 2B until Rosa climbs the stairs and Ines says it's dry](media/preview.webp)](https://github.com/Khaled-Karam-DEV/stairwell/raw/main/media/stairwell-promo.mp4)
 
+**[Try it](https://stairwell-house.vercel.app)**: no account, and the demo stays in your browser.
+
 *Click the picture to download the film (31 seconds, with sound).*
 
 ![Stairwell](media/stairwell-cover.png)
