@@ -48,7 +48,7 @@ These rules are held by the database itself, not only by the app:
 
 - only the tenant of that flat can say a repair is fixed
 - a visit can't be marked paid without that yes
-- one visit at a time for each repair, and nobody is booked in two places at once
+- one visit at a time for each repair, and nobody is sent to two places at the same time slot
 - a tenant can read only their own flat, and a fixer only the repairs they were sent to
 
 ## Tests
