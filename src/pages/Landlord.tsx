@@ -50,12 +50,18 @@ function Card({ j, house, repo, open, toggle }: { j: Job; house: House; repo: Re
       <button className="row" aria-expanded={open} onClick={toggle}><Swatch flat={j.flat} /><span><strong>{wrong(flat.kind, j.thing)}</strong><small className={st}>{line(house, j)}</small></span></button>
       <AnimatePresence initial={false}>{open && (
         <motion.div className="more" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 34 }}>
-          <div className="in"><Story j={j} house={house} />{st === 'open' && <Send j={j} house={house} repo={repo} />}
+          <div className="in"><Story j={j} house={house} />{st === 'open' && <Send j={j} house={house} repo={repo} />}{st === 'booked' && <CallOff visit={last(j)!.id} repo={repo} />}
             {st === 'said' && <p className="hint">Only {first(flat.tenant)} can close this. {money(last(j)!.price)} is owed once they do.</p>}</div>
         </motion.div>
       )}</AnimatePresence>
     </div>
   )
+}
+
+/** A fixer who never comes can't hold up the repair. */
+function CallOff({ visit, repo }: { visit: string; repo: Repo }) {
+  const { act, busy, error } = useAct(), [sure, setSure] = useState(false)
+  return <>{error && <p className="err" role="alert">{error}</p>}<button className="plain" disabled={busy} onClick={() => (sure ? act(() => repo.cancel(visit)) : setSure(true))}>{sure ? 'Yes, call it off' : 'Call off this visit'}</button></>
 }
 
 export function Story({ j, house }: { j: Job; house: House }) {
@@ -121,7 +127,7 @@ function Links({ house, repo }: { house: House; repo: Repo }) {
     <details className="links"><summary>Links for tenants and fixers</summary><p>Each link works once, on one phone. Making a new one switches the old one off.</p>
       {error && <p className="err" role="alert">{error}</p>}
       {got && <label className="made">Send this to {got.who}<input readOnly value={got.url} onFocus={(e) => e.target.select()} /></label>}
-      <div>{house.flats.map((f) => <button key={f.id} disabled={busy} onClick={() => make(first(f.tenant), { flat: f.id })}>{f.id} {first(f.tenant)}</button>)}{house.fixers.map((f) => <button key={f.id} disabled={busy} onClick={() => make(first(f.name), { fixer: f.id })}>{first(f.name)}</button>)}</div>
+      <div>{house.flats.map((f) => <button key={f.id} disabled={busy} onClick={() => make(first(f.tenant), { flat: f.id })}>{f.id} {first(f.tenant)}</button>)}{house.fixers.map((f) => <button key={f.id} disabled={busy} onClick={() => make(first(f.name), { fixer: f.id })}>{first(f.name)}</button>)}<button disabled={busy} onClick={() => make('yourself, and keep it for a lost phone', {})}>A spare for you</button></div>
     </details>
   )
 }

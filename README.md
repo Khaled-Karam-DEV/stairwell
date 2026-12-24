@@ -27,6 +27,7 @@
 - **Tenants tap what's broken.** The bath, the light, the window, the radiator. No forms and no categories.
 - **Send someone.** Pick a person, a day, a time and a price. When they arrive, they climb the stairs.
 - **Is it dry?** The fixer says it's fixed and the water stops, but the puddle and the toolbox stay until the tenant agrees. If they say no, it opens again.
+- **Nobody came?** The landlord calls the visit off and sends someone else.
 - **No fix, no fee.** A visit can't be paid before the tenant has said yes, or paid twice.
 
 Left out on purpose: rent, leases and chat.
@@ -42,14 +43,15 @@ It starts on an invented house and keeps everything in your browser. Switch betw
 
 ## Database
 
-Copy `.env.example` to `.env`, add your Supabase address and publishable key, turn on anonymous sign-ins, then apply `supabase/migrations` and `supabase/seed.sql`. Open `#/join/landlord-first-link` once to become the landlord, and change that code in the seed before using it anywhere public. The landlord makes one-time links for everyone else.
+Copy `.env.example` to `.env`, add your Supabase address and publishable key, turn on anonymous sign-ins, apply `supabase/migrations`, then run `supabase/seed.sql` in the SQL editor. It answers with the landlord's first link, which works once. The landlord makes one-time links for everyone else, and a spare for themselves in case the phone is lost.
 
 These rules are held by the database itself, not only by the app:
 
 - only the tenant of that flat can say a repair is fixed
 - a visit can't be marked paid without that yes
-- one visit at a time for each repair, and nobody is sent to two places at the same time slot
-- a tenant can read only their own flat, and a fixer only the repairs they were sent to
+- one visit at a time for each repair, and nobody is sent to two places in the same hour
+- a tenant can read only their own flat, and a fixer only the repairs and visits they were sent to
+- a landlord can't lose the house by opening someone else's link
 
 ## Tests
 

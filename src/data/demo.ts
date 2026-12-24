@@ -57,6 +57,7 @@ export const demo: Repo = {
   },
   report: (f, t, n) => save((h) => rules.report(h, f, t, n, Date.now())),
   send: (j, f, at, p) => save((h) => rules.send(h, j, f, at, p, Date.now())),
+  cancel: (v) => save((h) => rules.cancel(h, v)),
   here: (v) => save((h) => rules.here(h, v, Date.now())),
   finish: (v) => save((h) => rules.finish(h, v, Date.now())),
   answer: (v, y, s) => save((h) => rules.answer(h, v, y, s, Date.now())),

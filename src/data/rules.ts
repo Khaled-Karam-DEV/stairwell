@@ -38,8 +38,14 @@ export const send = (h: House, job: string, fixer: string, at: number, price: nu
   if (busy(h, fixer, at)) throw new Refused('busy')
   return swap(h, { ...j, visits: [...j.visits, { id: id(), fixer, at, price }] })
 }
-export const busy = (h: House, fixer: string, at: number) => h.jobs.some((j) => j.visits.some((v) => v.fixer === fixer && v.at === at && !v.doneAt))
-export const here = (h: House, visit: string, now: number): House => { const [j, v] = find(h, visit); return v.hereAt ? h : edit(h, j, v, { hereAt: now }) }
+/** A visit takes an hour. */
+export const busy = (h: House, fixer: string, at: number) => h.jobs.some((j) => j.visits.some((v) => v.fixer === fixer && Math.abs(v.at - at) < 36e5 && !v.doneAt))
+export const cancel = (h: House, visit: string): House => {
+  const [j, v] = find(h, visit)
+  if (v.hereAt) throw new Refused('taken')
+  return swap(h, { ...j, visits: j.visits.filter((x) => x.id !== visit) })
+}
+export const here = (h: House, visit: string, now: number): House => { const [j, v] = find(h, visit); if (v.hereAt) return h; if (h.jobs.some((x) => x.visits.some((y) => y.fixer === v.fixer && y.hereAt && !y.doneAt))) throw new Refused('away'); return edit(h, j, v, { hereAt: now }) }
 export const finish = (h: House, visit: string, now: number): House => { const [j, v] = find(h, visit); return v.doneAt ? h : edit(h, j, v, { hereAt: v.hereAt ?? now, doneAt: now }) }
 export const answer = (h: House, visit: string, yes: boolean, said: string, now: number): House => {
   const [j, v] = find(h, visit)

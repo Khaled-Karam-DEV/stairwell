@@ -16,6 +16,7 @@ const slips: Record<Slip, string> = {
   already: 'This one is already on the list.', taken: 'Someone else just answered this. Here is where it stands now.',
   busy: 'They have another visit at that time. Pick a different one.', past: 'That time has gone. Pick a later one.',
   gone: 'This repair isn’t here any more.', 'not-yours': 'This link doesn’t open that. Ask your landlord for a new one.',
+  away: 'You’re still at another flat. Finish that visit first.', landlord: 'This phone already runs the house, so the link wasn’t used. Open it on the other phone.',
   'not-fixed': 'The tenant hasn’t said it’s fixed yet, so it can’t be paid.', offline: 'No connection, so nothing was sent. Try again when you’re back online.', unknown: 'That didn’t work, and nothing was changed. Try again.',
 }
 export const slip = (e: unknown) => slips[e instanceof Refused ? e.why : 'unknown']

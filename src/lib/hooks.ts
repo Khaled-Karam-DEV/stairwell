@@ -30,7 +30,7 @@ export function useAct() {
   return { busy, error, act, clear: () => setError(null) }
 }
 const listen = (f: () => void) => { addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }
-export const useRoute = () => useSyncExternalStore(listen, () => location.hash.replace(/^#\/?/, '')).split('/').map(decodeURIComponent)
+export const useRoute = () => useSyncExternalStore(listen, () => location.hash.replace(/^#\/?/, '')).split('/').map((s) => { try { return decodeURIComponent(s) } catch { return s } })
 export const go = (to: string) => { location.hash = '/' + to }
 export const useWide = () => useSyncExternalStore((f) => { const m = matchMedia('(min-width: 1000px)'); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, () => matchMedia('(min-width: 1000px)').matches)
 /** Ticks once a minute, for times that pass while you look. */

@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { Refused, type House, type Job, type Me, type Repo, type Slip, type Thing, type Visit } from './types'
 
-const codes: Record<Slip, true> = { already: true, taken: true, busy: true, past: true, gone: true, 'not-yours': true, 'not-fixed': true, offline: true, unknown: true }
+const codes: Record<Slip, true> = { already: true, taken: true, busy: true, past: true, gone: true, 'not-yours': true, 'not-fixed': true, away: true, landlord: true, offline: true, unknown: true }
 const problem = (e: { message: string; code?: string }, status = 0) =>
   new Refused(Object.hasOwn(codes, e.message) ? (e.message as Slip) : e.code === '42501' || status === 401 || status === 403 ? 'not-yours' : status === 0 || status >= 500 ? 'offline' : 'unknown')
 const t = (s: string | null) => (s ? Date.parse(s) : undefined)
@@ -52,6 +52,7 @@ export function supabaseRepo(url: string, key: string): Repo {
     },
     report: (_f: string, thing: Thing, note: string) => call('report', { thing, note }),
     send: (job, fixer, at, price) => call('send', { job, fixer, at: new Date(at).toISOString(), price }),
+    cancel: (visit) => call('cancel_visit', { visit }),
     here: (visit) => call('arrive', { visit }), finish: (visit) => call('finish', { visit }),
     answer: (visit, fixed, said) => call('answer', { visit, fixed, said }), pay: (visit) => call('pay', { visit }),
     async join(code) {

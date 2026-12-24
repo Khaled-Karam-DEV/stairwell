@@ -1,6 +1,9 @@
 -- Stairwell. Nobody writes to a table directly: every change goes through a function below, and the rules that
 -- cost money are held by constraints, so a mistake in a function can't break them either.
 
+create schema if not exists extensions;
+create extension if not exists btree_gist with schema extensions;
+
 create table houses (
   id uuid primary key default gen_random_uuid(),
   name text not null check (length(btrim(name)) between 1 and 80),
@@ -80,12 +83,15 @@ create table visits (
   check (answer is null or done_at is not null),
   check ((answer is null) = (answered_at is null) and (answer is null) = (answered_by is null)),
   -- No fix, no fee.
-  constraint paid_only_when_fixed check (paid_at is null or answer is not distinct from 'yes')
+  constraint paid_only_when_fixed check (paid_at is null or answer is not distinct from 'yes'),
+  -- A visit takes an hour, so nobody is sent to two places in the same hour.
+  constraint one_place_at_a_time exclude using gist (house_id with =, fixer with =,
+    tsrange(at at time zone 'UTC', (at at time zone 'UTC') + interval '1 hour') with &&) where (done_at is null)
 );
--- One person on a job at a time, and nobody sent to two places at once.
+-- One person on a job at a time, and nobody is in two flats at once.
 create unique index one_visit_at_a_time on visits (job_id) where answer is null;
 create unique index one_yes on visits (job_id) where answer = 'yes';
-create unique index one_place_at_a_time on visits (house_id, fixer, at) where done_at is null;
+create unique index here_once on visits (house_id, fixer) where here_at is not null and done_at is null;
 create index on visits (house_id);
 
 -- Only the person who lives there can say it's fixed, whoever is asking and whichever way they came in.
@@ -125,7 +131,9 @@ create policy mine on houses for select to authenticated using (id = ((select me
 create policy mine on fixers for select to authenticated using (house_id = ((select me())).house_id);
 create policy mine on flats for select to authenticated using (sees(house_id, code, null));
 create policy mine on jobs for select to authenticated using (sees(house_id, flat, id));
-create policy mine on visits for select to authenticated using (sees(house_id, (select j.flat from jobs j where j.id = job_id), job_id));
+-- A fixer reads their own visits only, never the next person's price.
+create policy mine on visits for select to authenticated using (sees(house_id, (select j.flat from jobs j where j.id = job_id), job_id)
+  and (((select me())).role <> 'fixer' or fixer = ((select me())).fixer));
 
 -- What people can do.
 create function must_be(what text) returns members language plpgsql stable security definer set search_path = '' as $$
@@ -140,7 +148,7 @@ begin
 exception when unique_violation then raise exception 'already'; end $$;
 
 create function send(job uuid, fixer text, at timestamptz, price integer) returns uuid language plpgsql security definer set search_path = '' as $$
-declare m public.members := public.must_be('landlord'); j public.jobs; made uuid; broke text;
+declare m public.members := public.must_be('landlord'); j public.jobs; made uuid;
 begin
   select * into j from public.jobs where id = job and house_id = m.house_id for update;
   if j.id is null then raise exception 'gone'; end if;
@@ -148,9 +156,16 @@ begin
   if send.at < now() then raise exception 'past'; end if;
   insert into public.visits (job_id, house_id, fixer, at, price) values (j.id, j.house_id, send.fixer, send.at, send.price) returning id into made;
   return made;
-exception when unique_violation then
-  get stacked diagnostics broke = constraint_name;
-  raise exception '%', case broke when 'one_place_at_a_time' then 'busy' else 'taken' end;
+exception when unique_violation then raise exception 'taken'; when exclusion_violation then raise exception 'busy';
+end $$;
+-- For someone who never came, or isn't needed. Once they are in the flat it's too late.
+create function cancel_visit(visit uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare m public.members := public.must_be('landlord');
+begin
+  delete from public.visits where id = visit and house_id = m.house_id and here_at is null;
+  if found then return; end if;
+  if exists (select from public.visits where id = visit and house_id = m.house_id) then raise exception 'taken'; end if;
+  raise exception 'gone';
 end $$;
 
 create function arrive(visit uuid) returns void language plpgsql security definer set search_path = '' as $$
@@ -158,6 +173,7 @@ declare m public.members := public.must_be('fixer');
 begin
   update public.visits set here_at = coalesce(here_at, now()) where id = visit and house_id = m.house_id and visits.fixer = m.fixer;
   if not found then raise exception 'gone'; end if;
+exception when unique_violation then raise exception 'away';
 end $$;
 create function finish(visit uuid) returns void language plpgsql security definer set search_path = '' as $$
 declare m public.members := public.must_be('fixer');
@@ -191,25 +207,29 @@ end $$;
 
 create function fingerprint(code text) returns text language sql immutable set search_path = '' as $$ select encode(sha256(convert_to(code, 'UTF8')), 'hex') $$;
 -- A new link for a flat or a fixer. The phone that had the old one stops working.
+-- With neither, a spare for the landlord, to keep for a lost phone. It switches nothing off until it's used.
 create function make_link(for_flat text, for_fixer text) returns text language plpgsql security definer set search_path = '' as $$
 declare m public.members := public.must_be('landlord'); code text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
 begin
-  if (for_flat is null) = (for_fixer is null) then raise exception 'gone'; end if;
-  delete from public.links l where l.house_id = m.house_id and (l.flat = for_flat or l.fixer = for_fixer);
+  if for_flat is not null and for_fixer is not null then raise exception 'gone'; end if;
+  delete from public.links l where l.house_id = m.house_id and (l.flat = for_flat or l.fixer = for_fixer or (for_flat is null and for_fixer is null and l.role = 'landlord'));
   delete from public.members x where x.house_id = m.house_id and (x.flat = for_flat or x.fixer = for_fixer);
-  insert into public.links (hash, house_id, role, flat, fixer) values (public.fingerprint(code), m.house_id, case when for_flat is null then 'fixer' else 'tenant' end, for_flat, for_fixer);
+  insert into public.links (hash, house_id, role, flat, fixer) values (public.fingerprint(code), m.house_id, case when for_flat is not null then 'tenant' when for_fixer is not null then 'fixer' else 'landlord' end, for_flat, for_fixer);
   return code;
 exception when foreign_key_violation then raise exception 'gone'; end $$;
 create function join_house(code text) returns void language plpgsql security definer set search_path = '' as $$
 declare l public.links;
 begin
   if auth.uid() is null then raise exception 'not-yours'; end if;
+  -- A landlord who opens a tenant's link would hand their own house away. The link stays good for the tenant.
+  if (public.me()).role = 'landlord' then raise exception 'landlord'; end if;
   delete from public.links where hash = public.fingerprint(code) returning * into l;
   if l.hash is null then raise exception 'not-yours'; end if;
+  if l.role = 'landlord' then delete from public.members where house_id = l.house_id and role = 'landlord'; end if; -- the lost phone
   insert into public.members (user_id, house_id, role, flat, fixer) values (auth.uid(), l.house_id, l.role, l.flat, l.fixer)
   on conflict (user_id) do update set house_id = excluded.house_id, role = excluded.role, flat = excluded.flat, fixer = excluded.fixer;
 end $$;
 
 revoke all on all functions in schema public from public, anon, authenticated;
-grant execute on function me, sees, report, send, arrive, finish, answer, pay, make_link, join_house to authenticated;
+grant execute on function me, sees, report, send, cancel_visit, arrive, finish, answer, pay, make_link, join_house to authenticated;
 alter publication supabase_realtime add table jobs, visits;

@@ -35,6 +35,15 @@ describe('what is refused', () => {
   it('an answer before the fixer is done', () => { const h = sent(); no(() => r.answer(h, v(h), true, '', now), 'not-fixed') })
   it('changing the answer', () => { let h = sent(); h = r.finish(h, v(h), soon); h = r.answer(h, v(h), true, '', soon); no(() => r.answer(h, v(h), false, '', soon), 'taken') })
 })
+describe('one hour, one place', () => {
+  const two = (at: number) => { let h = sent(); h = r.report(h, '1B', 'water', '', now); return r.send(h, h.jobs.at(-1)!.id, 'rosa', at, 1, now) }
+  it('a minute apart is refused, an hour apart is fine', () => { no(() => two(soon + 6e4), 'busy'); no(() => two(soon + 36e5 - 1), 'busy'); expect(two(soon + 36e5).jobs.at(-1)!.visits).toHaveLength(1) })
+  it('nobody is in two flats at once', () => { const h = two(soon + 36e5), a = r.here(h, v(h), soon), b = a.jobs.at(-1)!.visits[0]!.id; no(() => r.here(a, b, soon), 'away'); expect(r.last(r.here(r.finish(a, v(a), soon), b, soon).jobs.at(-1)!)!.hereAt).toBe(soon) })
+})
+describe('someone who never comes', () => {
+  it('can be called off, and another person sent', () => { let h = sent(); h = r.cancel(h, v(h)); expect(r.stage(leak(h))).toBe('open'); h = r.send(h, leak(h).id, 'idris', soon, 1, now); expect(r.stage(leak(h))).toBe('booked') })
+  it('but not once they are in the flat', () => { let h = sent(); h = r.here(h, v(h), soon); no(() => r.cancel(h, v(h)), 'taken') })
+})
 describe('money', () => {
   it('no fix, no fee', () => { let h = sent(); h = r.finish(h, v(h), soon); no(() => r.pay(h, v(h), soon), 'not-fixed'); h = r.answer(h, v(h), false, '', soon); no(() => r.pay(h, v(h), soon), 'not-fixed'); expect(r.owed(h).some((o) => o.v.id === v(h))).toBe(false) })
   it('is paid once, however often it is tapped', () => { let h = sent(); h = r.finish(h, v(h), soon); h = r.answer(h, v(h), true, '', soon); h = r.pay(h, v(h), soon); const again = r.pay(h, v(h), soon + 9); expect(r.last(leak(again))!.paidAt).toBe(soon) })
