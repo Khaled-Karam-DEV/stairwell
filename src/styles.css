@@ -1,0 +1,95 @@
+:root { --ink: #12312d; --soft: #4b635f; --cream: #fffaf0; --line: #12312d1f; --sun: #f3bd48; --tomato: #c8412c; --water: #2561d9; --green: #1f6b52; font-family: 'Familjen Grotesk Variable', system-ui, sans-serif; color: var(--ink); background: var(--cream); font-size: 17px; line-height: 1.35; -webkit-text-size-adjust: 100% }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+body { min-height: 100dvh; overflow-wrap: anywhere }
+button, input, textarea { font: inherit; color: inherit }
+button { cursor: pointer; border: 0; background: none; touch-action: manipulation }
+a { color: inherit }
+ul, ol { list-style: none }
+h1, h2, strong, b { font-weight: 700 }
+h1 { font-size: 36px; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance }
+h2 { font-size: 19px; margin: 28px 0 8px }
+small { font-size: 15.5px; color: var(--soft); display: block }
+:focus-visible { outline: 3px solid var(--water); outline-offset: 2px; border-radius: 6px }
+.app { display: grid; min-height: 100dvh }
+.stage { background: var(--sun); padding: 12px 0 0; display: flex; align-items: flex-end; justify-content: center; overflow: hidden }
+.building { width: 100%; height: auto; display: block; font-family: inherit }
+.panel { background: var(--cream); padding: 20px 20px 32px; display: flex; flex-direction: column; min-width: 0; width: 100%; max-width: 560px; margin: 0 auto }
+.flat { cursor: pointer; outline: none }
+.fixer .flat { cursor: default }
+.ring { stroke: var(--cream); stroke-width: 6; opacity: 0; transition: opacity .15s }
+.flat:hover .ring { opacity: .55 } .fixer .flat:hover .ring { opacity: 0 }
+.flat.on .ring { opacity: 1; stroke: var(--ink); stroke-width: 7 }
+.flat:focus-visible .ring { opacity: 1; stroke: var(--water); stroke-width: 9 }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 26px; border-bottom: 2px solid var(--line) }
+.roles a { text-decoration: none; padding: 6px 4px 12px; min-height: 48px; font-size: 15px; line-height: 1.2; color: var(--soft); border-bottom: 4px solid transparent; margin-bottom: -2px; position: relative }
+.roles b { display: block; font-size: 17px; color: var(--ink) }
+.roles a[aria-current] { border-color: var(--ink) }
+.roles i { position: absolute; right: 14px; top: 10px; width: 11px; height: 11px; border-radius: 50%; background: var(--tomato) }
+.top p { color: var(--soft); font-size: 18px; margin-top: 6px }
+.tabs { display: flex; gap: 22px; margin: 18px 0 6px }
+.tabs a { text-decoration: none; padding: 10px 0; min-height: 44px; color: var(--soft); font-weight: 600 }
+.tabs a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px }
+.tabs b { margin-left: 7px; color: var(--tomato) }
+.swatch { width: 52px; height: 52px; display: grid; place-items: center; font-weight: 700; font-size: 19px; flex: none; border-radius: 4px }
+.swatch.big { width: 64px; height: 64px; font-size: 23px }
+.jobs > li { border-top: 2px solid var(--line) }
+.jobs > li:last-child { border-bottom: 2px solid var(--line) }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; text-align: left; padding: 13px 0; min-width: 0 }
+.row strong { display: block; font-size: 19px; line-height: 1.2 }
+.row small.open { color: var(--tomato) } .row small.said { color: #7a4c00 } .row small.here { color: var(--green) }
+.more { overflow: hidden } .in { padding: 2px 0 18px 66px }
+.story li { padding: 0 0 12px 16px; border-left: 3px solid var(--line); font-size: 16px } .story li:last-child { padding-bottom: 2px }
+.story b { display: block; font-size: 15px; font-weight: 600; color: var(--soft) } .story span { display: block } .story .ans { margin-top: 10px }
+q { quotes: '“' '”'; display: block }
+.hint { margin-top: 12px; font-size: 16px }
+.send { margin-top: 16px; display: grid; gap: 14px }
+fieldset { border: 0; min-width: 0 } legend { font-size: 15px; font-weight: 600; color: var(--soft); margin-bottom: 5px }
+fieldset label { display: block; position: relative; cursor: pointer }
+fieldset input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer }
+fieldset label span { display: block; padding: 10px 12px; min-height: 44px; border-radius: 6px; font-size: 16px; transition: background .12s }
+fieldset label:hover span { background: #12312d10 }
+fieldset input:checked + span { background: var(--ink); color: var(--cream) }
+fieldset input:focus-visible + span { outline: 3px solid var(--water); outline-offset: 2px }
+fieldset input:disabled + span { color: #12312d70; text-decoration: line-through; background: none }
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px } .chips span { text-align: center; padding: 10px 2px; background: #12312d0d }
+.price { display: flex; align-items: center; justify-content: space-between; font-size: 16px } .price span { font-size: 21px; font-weight: 700 }
+.price input { width: 92px; padding: 7px 4px; border: 0; border-bottom: 3px solid var(--ink); background: none; font-weight: 700; margin-left: 2px; border-radius: 0 }
+.go { background: var(--ink); color: var(--cream); font-weight: 700; font-size: 18px; padding: 14px 18px; min-height: 54px; border-radius: 8px; width: 100%; transition: transform .12s, background .15s; line-height: 1.15 }
+.go:hover { background: #1d4741 } .go:active { transform: scale(.98) } .go:disabled { opacity: .5; cursor: default }
+.plain { font-weight: 600; min-height: 54px; padding: 12px 18px; border-radius: 8px; background: #12312d12; font-size: 18px; line-height: 1.15 } .plain:hover { background: #12312d1f }
+.err { color: #a32a18; font-weight: 600; font-size: 16px }
+.none { color: var(--soft); padding: 14px 0 }
+.money ul { border-top: 2px solid var(--line) }
+.bill { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 12px 0; border-bottom: 2px solid var(--line) }
+.bill .sum { font-size: 21px } .bill > :nth-child(4) { grid-column: 2 / -1; justify-self: start }
+.pay { font-weight: 700; padding: 9px 16px; min-height: 44px; border-radius: 6px; background: var(--green); color: #fff }
+.sum { font-variant-numeric: tabular-nums }
+.panel footer { margin-top: auto; padding-top: 36px; display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; justify-content: space-between; font-size: 15px; color: var(--soft) } footer button { text-decoration: underline; min-height: 44px; text-underline-offset: 3px }
+.myroom { display: block; width: calc(100% + 40px); margin: -4px -20px 0; height: auto }
+.hit { fill: transparent; stroke: transparent; stroke-width: 3; stroke-dasharray: 7 5; cursor: pointer } .hit:hover { stroke: var(--ink) } .hit.on { stroke: var(--ink); stroke-dasharray: none }
+.say { padding-top: 22px; position: relative } .say p { color: var(--soft); font-size: 18px; margin-top: 8px } .say .err { color: #a32a18; font-size: 16px }
+.things { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 18px }
+.things button { min-height: 56px; border-radius: 8px; background: #12312d12; font-weight: 600; font-size: 18px } .things button:hover { background: #12312d1f } .things button:disabled { opacity: .45; cursor: default; text-decoration: line-through }
+.two { display: grid; gap: 8px; margin-top: 18px } 
+.note { display: block; margin-top: 14px; font-size: 16px } .note i { font-style: normal; color: var(--soft) } textarea { display: block; width: 100%; margin-top: 6px; padding: 11px 13px; border: 2px solid #12312d66; border-radius: 8px; background: #fff; resize: vertical; font-size: 17px }
+.going { margin-top: 24px; border-top: 2px solid var(--line) } .going li { padding: 12px 0; border-bottom: 2px solid var(--line) }
+.who { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: end; margin-bottom: 18px } .who svg { height: 108px }
+.visit { padding: 4px 0 16px } .visit q { margin: 2px 0 14px; font-size: 17px } .visit > small { margin-top: 9px }
+.lines li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 2px solid var(--line) }
+.links { margin-top: 24px } .links summary { cursor: pointer; font-weight: 600; min-height: 44px } .links div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px } .links button { background: #12312d12; padding: 10px 14px; min-height: 44px; border-radius: 6px } .made { display: block; margin-top: 10px } .made input { width: 100%; padding: 10px; border: 2px solid var(--ink); border-radius: 6px; background: #fff }
+.blank { min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: 14px; padding: 28px; max-width: 460px; margin: auto } .blank .go { width: auto; min-width: 180px }
+
+.drop { animation: fall 1.150s cubic-bezier(.6, 0, 1, .7) infinite both }
+@keyframes fall { 0% { transform: translateY(0) scale(.1); opacity: 1 } 28% { transform: translateY(6px) scale(1) } 88% { transform: translateY(var(--fall)) scale(1); opacity: 1 } 94% { transform: translateY(var(--fall)) scale(1.5, .3); opacity: 1 } 100% { transform: translateY(var(--fall)) scale(1.9, 0); opacity: 0 } }
+.shiver { animation: shiver .16s linear infinite } @keyframes shiver { 0%, 100% { transform: translateX(-.7px) } 50% { transform: translateX(.7px) } }
+.flame { animation: flame 1.3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 90% } @keyframes flame { from { transform: scale(1) } 45% { transform: scale(.93, 1.05) } to { transform: scale(1.06, .95) } }
+.blow { animation: blow 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 10% 0 } @keyframes blow { from { transform: skewY(-4deg) } to { transform: skewY(7deg) scaleX(1.08) } }
+
+@media (min-width: 1000px) {
+  .app.staged { grid-template-columns: minmax(0, 1fr) 440px; height: 100dvh; min-height: 0 }
+  .stage { height: 100dvh; padding: 20px 24px 0 } .building { height: 100%; width: auto; max-width: 100%; max-height: calc(100dvh - 20px) }
+  .staged .panel { height: 100dvh; overflow-y: auto; padding: 26px 32px 24px; max-width: none } .staged .myroom { width: calc(100% + 64px); margin-inline: -32px }
+}
+@media (max-width: 380px) { h1 { font-size: 31px } .in { padding-left: 0 } .roles a { font-size: 14px } }
+@media (prefers-reduced-motion: reduce) { .drop { animation: none; transform: translateY(calc(var(--fall) * .5)) } .shiver, .flame, .blow { animation: none } * { scroll-behavior: auto !important; transition-duration: .01ms !important } }
+@media print { .stage, .roles, .tabs, footer, .send { display: none } .app.staged { display: block; height: auto } .staged .panel { height: auto; overflow: visible } }
