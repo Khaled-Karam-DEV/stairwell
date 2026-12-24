@@ -63,7 +63,7 @@ const all = [
     while (n++ < 30 && !(await p.evaluate(() => document.activeElement?.textContent?.startsWith('Send Rosa')))) await p.keyboard.press('Tab')
     await p.keyboard.press('Enter'); await p.getByText('Rosa is coming').first().waitFor()
   }),
-  test('less motion: same steps, nothing loops', { reducedMotion: 'reduce' }, async (open) => { const p = await open(''); assert.equal(await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0); await toAsk(p); await button(p, 'Yes, it’s dry').click(); await p.getByText('Good. That’s done.').waitFor() }),
+  test('less motion: same steps, nothing loops', { reducedMotion: 'reduce' }, async (open) => { const p = await open(''); await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running')); await toAsk(p); await button(p, 'Yes, it’s dry').click(); await p.getByText('Good. That’s done.').waitFor() }),
   test('works with storage switched off', {}, async (open, c) => { await c.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('no') } }) }); const p = await open(''); await send(p) }),
   test('a wrong address says so', {}, async (open) => { const p = await open('#/flat/9Z'); await p.getByText('There’s no flat 9Z').waitFor(); await go(p, '/fix/zed'); await p.getByText('Nobody by that name').waitFor() }),
   test('a bad price is caught', {}, async (open) => { const p = await open(''); await button(p, /Bath is leaking/).click(); await p.getByLabel(/Price agreed/).fill('8f'); await p.getByText('Write a price in pounds').waitFor(); assert.ok(await button(p, /^Send Rosa/).isDisabled()) }),
